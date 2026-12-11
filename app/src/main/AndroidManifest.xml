@@ -15,7 +15,6 @@
         android:required="false" />
 
     <application
-        android:name=".MuseApp"
         android:extractNativeLibs="true"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

@@ -561,7 +561,6 @@ public final class ProxyCoreManager {
     }
 
     private static String tryB64(String s) {
-        if (s == null || s.isEmpty()) return null;
         try {
             String normalized = s.replace('-', '+').replace('_', '/');
             int m = normalized.length() % 4;

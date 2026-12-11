@@ -517,7 +517,7 @@ public class AccountConfigActivity extends AppCompatActivity {
         // 127.0.0.1 的 socks 地址；内核失败就直接报错，不能拿一个不通的地址去测。
         String effective = proxy;
         if (ProxyCoreManager.needsCore(proxy)) {
-            String resolved = ProxyHelper.resolveForAccount(this, -2L, proxy);
+            String resolved = ProxyHelper.resolveForAccount(-2L, proxy);
             if (resolved == null || resolved.isEmpty()) {
                 testing = false;
                 testBtn.setEnabled(true);
