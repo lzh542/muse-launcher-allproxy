@@ -46,32 +46,6 @@ public class ProxyHelper {
     private ProxyHelper() {
     }
 
-    /**
-     * 取全局 Context。applyForAccount 有 8 处调用点，改签名风险大；
-     * 这里在类加载时抓一次 application context 供内核启动使用。
-     */
-    private static Context appContext;
-
-    public static void attachContext(Context context) {
-        if (context != null) {
-            appContext = context.getApplicationContext();
-        }
-    }
-
-    private static Context ctx() {
-        if (appContext != null) return appContext;
-        try {
-            Class<?> at = Class.forName("android.app.ActivityThread");
-            java.lang.reflect.Method cur = at.getMethod("currentApplication");
-            Object app = cur.invoke(null);
-            if (app instanceof Context) {
-                appContext = ((Context) app).getApplicationContext();
-            }
-        } catch (Exception ignored) {
-        }
-        return appContext;
-    }
-
     public static boolean supported() {
         return WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE);
     }
@@ -87,22 +61,6 @@ public class ProxyHelper {
     public static void applyForAccount(long accountId, String proxy) {
         if (!supported()) return;
         String trimmed = proxy == null ? "" : proxy.trim();
-
-        // 复杂协议（vmess/vless/trojan/ss/...）先拉起内核，换成 127.0.0.1 的 socks 地址。
-        // 内核起不来就什么都不下发（宁可断网也不漏流量），错误留给 UI 显示。
-        if (!trimmed.isEmpty() && ProxyCoreManager.needsCore(trimmed)) {
-            Context c = ctx();
-            String resolved = c == null ? null : resolveForAccount(c, accountId, trimmed);
-            if (resolved == null || resolved.isEmpty()) {
-                Log.w(TAG, "core unavailable, proxy NOT applied for id=" + accountId
-                        + " scheme=" + ProxyCoreManager.schemeOf(trimmed));
-                return;
-            }
-            trimmed = resolved;
-        } else if (!trimmed.isEmpty()) {
-            stopCore(accountId);
-        }
-
         String target = trimmed.isEmpty() ? "" : normalize(trimmed);
         if (target.equals(lastApplied) && accountId == lastAppliedAccountId) return;
         try {
