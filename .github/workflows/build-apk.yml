@@ -17,8 +17,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # ubuntu-latest 已预装 Android SDK；setup-android@v3 会因尝试安装不存在的
+      # 'tools' 包而失败，所以这里只显式指定路径，不重新安装。
+      - name: Locate Android SDK
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> $GITHUB_ENV
+          ls /usr/local/lib/android/sdk/platforms || true
+          ls /usr/local/lib/android/sdk/build-tools || true
 
       - name: Fetch sing-box core (arm64-v8a)
         run: |
