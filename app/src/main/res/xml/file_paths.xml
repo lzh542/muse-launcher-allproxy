@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path
+        name="upload_captures"
+        path="captures/" />
+    <cache-path
+        name="app_updates"
+        path="updates/" />
+    <files-path
+        name="shared_space"
+        path="shared_space/" />
+    <files-path
+        name="merged_pools"
+        path="merged_pools/" />
+</paths>

@@ -1,0 +1,80 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.seekstars.muselauncher'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.seekstars.muselauncher"
+        minSdk 29
+        targetSdk 34
+        versionCode 9
+        versionName "1.6.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    testBuildType project.findProperty('testBuildType') ?: 'debug'
+
+    buildFeatures {
+        buildConfig true
+    }
+    // 内置代理内核（mihomo）以 assets/core/ 随包发布，首次使用复制到私有目录并赋可执行位。
+    // 不走 jniLibs：Gradle 会把它当 .so 处理并可能 strip/改名，assets 路径更可控。
+    signingConfigs {
+        debug {
+            def localKey = file("../../muse-launcher-debug.keystore")
+            if (localKey.exists()) {
+                storeFile localKey
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
+        release {
+            def keyPath = System.getenv("KEYSTORE_PATH")
+            if (keyPath != null && !keyPath.isEmpty() && file(keyPath).exists()) {
+                storeFile file(keyPath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS") ?: "androiddebugkey"
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig System.getenv("KEYSTORE_PATH") ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    // 头像 SVG 解码渲染（纯 Java，选图时转 PNG 存储）
+    implementation 'com.caverock:androidsvg:1.4'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20231013'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:rules:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
+    constraints {
+        implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22') {
+            because('kotlin-stdlib 1.8+ merged jdk7/jdk8, align old transitive pins')
+        }
+        implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22') {
+            because('kotlin-stdlib 1.8+ merged jdk7/jdk8, align old transitive pins')
+        }
+    }
+}
